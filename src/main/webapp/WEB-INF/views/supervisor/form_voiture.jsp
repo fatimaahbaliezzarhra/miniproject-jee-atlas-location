@@ -1,4 +1,5 @@
-﻿<%@ page import="java.util.List" %>
+<!-- Implemented by Adam Chahid -->
+<%@ page import="java.util.List" %>
 <%@ page import="ma.estkhenifra.location.model.Categorie" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
