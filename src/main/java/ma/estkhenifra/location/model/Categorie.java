@@ -1,3 +1,4 @@
+// adam
 package ma.estkhenifra.location.model;
 
 import java.math.BigDecimal;
