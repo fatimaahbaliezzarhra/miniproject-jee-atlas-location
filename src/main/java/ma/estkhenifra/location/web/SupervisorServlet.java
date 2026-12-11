@@ -1,5 +1,5 @@
 package ma.estkhenifra.location.web;
-
+//implemented by Adam Chahid
 import ma.estkhenifra.location.dao.LocationDao;
 import ma.estkhenifra.location.dao.LocationDaoImpl;
 import ma.estkhenifra.location.model.Location;
