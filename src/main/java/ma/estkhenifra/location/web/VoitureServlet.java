@@ -1,3 +1,4 @@
+
 package ma.estkhenifra.location.web;
 
 import ma.estkhenifra.location.dao.CategorieDao;
@@ -12,6 +13,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.List;
 
@@ -61,6 +63,7 @@ public class VoitureServlet extends HttpServlet {
 
         voitureDao.save(voiture);
 
+        request.getSession().setAttribute("success", "Voiture ajoutée avec succès !");
         response.sendRedirect(request.getContextPath() + "/supervisor/voitures?action=list");
     }
 
@@ -70,17 +73,16 @@ public class VoitureServlet extends HttpServlet {
 
         if (searchMarque != null && !searchMarque.isEmpty()) {
             voitures = voitureDao.findByMarque(searchMarque);
-            // Could add a search method to DAO later
         } else {
             voitures = voitureDao.findAll();
         }
 
         request.setAttribute("voitures", voitures);
         request.setAttribute("searchMarque", searchMarque);
-        
-        List<ma.estkhenifra.location.model.Categorie> categories = categorieDao.findAll();
+
+        List<Categorie> categories = categorieDao.findAll();
         request.setAttribute("categories", categories);
-        
+
         request.getRequestDispatcher("/WEB-INF/views/supervisor/list_voitures.jsp").forward(request, response);
     }
 
@@ -96,8 +98,9 @@ public class VoitureServlet extends HttpServlet {
             try {
                 int id = Integer.parseInt(idStr);
                 voitureDao.delete(id);
+                request.getSession().setAttribute("success", "Voiture supprimée avec succès !");
             } catch (NumberFormatException e) {
-                // Ignore invalid ID
+                request.getSession().setAttribute("error", "ID invalide");
             }
         }
         response.sendRedirect(request.getContextPath() + "/supervisor/voitures?action=list");

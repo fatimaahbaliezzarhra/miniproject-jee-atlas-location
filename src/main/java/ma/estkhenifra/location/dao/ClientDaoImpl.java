@@ -52,4 +52,27 @@ public class ClientDaoImpl implements ClientDao {
         }
         return null;
     }
+
+    @Override
+    public Client findByIdUtilisateur(int idUtilisateur) {
+        String sql = "SELECT * FROM client WHERE id_utilisateur = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idUtilisateur);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    Client c = new Client();
+                    c.setIdClient(rs.getInt("id_client"));
+                    c.setNom(rs.getString("nom"));
+                    c.setPrenom(rs.getString("prenom"));
+                    c.setTelephone(rs.getString("telephone"));
+                    c.setIdUtilisateur(rs.getInt("id_utilisateur"));
+                    return c;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error finding client by idUtilisateur", e);
+        }
+        return null;
+    }
 }

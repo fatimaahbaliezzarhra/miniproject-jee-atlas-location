@@ -10,4 +10,6 @@ public interface LocationDao {
     double getRevenueToday();
     List<Location> findByClient(int idClient);
     List<Location> findAll();
+    Location findById(int id);
+    void updateStatus(int id, String status);
 }

@@ -7,6 +7,7 @@ public class Voiture {
     private String modele;
     private String statut;
     private int idCategorie;
+    private Categorie categorie;
 
     public Voiture() {}
 
@@ -65,5 +66,13 @@ public class Voiture {
 
     public void setIdCategorie(int idCategorie) {
         this.idCategorie = idCategorie;
+    }
+
+    public Categorie getCategorie() {
+        return categorie;
+    }
+
+    public void setCategorie(Categorie categorie) {
+        this.categorie = categorie;
     }
 }

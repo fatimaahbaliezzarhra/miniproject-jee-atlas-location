@@ -1,5 +1,6 @@
 package ma.estkhenifra.location.dao;
 
+import ma.estkhenifra.location.model.Categorie;
 import ma.estkhenifra.location.model.Voiture;
 import ma.estkhenifra.location.util.DBConnection;
 
@@ -12,22 +13,35 @@ import java.util.List;
 
 public class VoitureDaoImpl implements VoitureDao {
 
+    private Categorie mapCategorie(ResultSet rs) throws SQLException {
+        Categorie cat = new Categorie();
+        cat.setIdCategorie(rs.getInt("id_categorie"));
+        cat.setLibelle(rs.getString("libelle"));
+        cat.setPrixBaseJour(rs.getBigDecimal("prix_base_jour"));
+        return cat;
+    }
+
+    private Voiture mapVoiture(ResultSet rs) throws SQLException {
+        Voiture v = new Voiture();
+        v.setIdVoiture(rs.getInt("id_voiture"));
+        v.setImmatriculation(rs.getString("immatriculation"));
+        v.setMarque(rs.getString("marque"));
+        v.setModele(rs.getString("modele"));
+        v.setStatut(rs.getString("statut"));
+        v.setIdCategorie(rs.getInt("id_categorie"));
+        v.setCategorie(mapCategorie(rs));
+        return v;
+    }
+
     @Override
     public List<Voiture> findAll() {
-        String sql = "SELECT * FROM voiture";
+        String sql = "SELECT v.*, c.libelle, c.prix_base_jour, c.id_categorie FROM voiture v JOIN categorie c ON v.id_categorie = c.id_categorie ORDER BY CASE WHEN v.statut = 'DISPONIBLE' THEN 1 ELSE 2 END";
         List<Voiture> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                Voiture v = new Voiture();
-                v.setIdVoiture(rs.getInt("id_voiture"));
-                v.setImmatriculation(rs.getString("immatriculation"));
-                v.setMarque(rs.getString("marque"));
-                v.setModele(rs.getString("modele"));
-                v.setStatut(rs.getString("statut"));
-                v.setIdCategorie(rs.getInt("id_categorie"));
-                list.add(v);
+                list.add(mapVoiture(rs));
             }
         } catch (SQLException e) {
             throw new RuntimeException("Error finding all voitures", e);
@@ -38,45 +52,31 @@ public class VoitureDaoImpl implements VoitureDao {
     @Override
     public List<Voiture> findByMarque(String marque) {
         List<Voiture> voitures = new ArrayList<>();
-        String sql = "SELECT * FROM voiture WHERE marque LIKE ?";
+        String sql = "SELECT v.*, c.libelle, c.prix_base_jour, c.id_categorie FROM voiture v JOIN categorie c ON v.id_categorie = c.id_categorie WHERE v.marque LIKE ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            
-            ps.setString(1, "%" + marque + "%"); // % for similarmatches
+
+            ps.setString(1, "%" + marque + "%");
             ResultSet rs = ps.executeQuery();
-            
+
             while (rs.next()) {
-                Voiture v = new Voiture();
-                v.setIdVoiture(rs.getInt("id_voiture"));
-                v.setImmatriculation(rs.getString("immatriculation"));
-                v.setMarque(rs.getString("marque"));
-                v.setModele(rs.getString("modele"));
-                v.setStatut(rs.getString("statut"));
-                v.setIdCategorie(rs.getInt("id_categorie"));
-                voitures.add(v);
+                voitures.add(mapVoiture(rs));
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return voitures;
     }
-    
+
     @Override
     public Voiture findById(int id) {
-        String sql = "SELECT * FROM voiture WHERE id_voiture = ?";
+        String sql = "SELECT v.*, c.libelle, c.prix_base_jour, c.id_categorie FROM voiture v JOIN categorie c ON v.id_categorie = c.id_categorie WHERE v.id_voiture = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    Voiture v = new Voiture();
-                    v.setIdVoiture(rs.getInt("id_voiture"));
-                    v.setImmatriculation(rs.getString("immatriculation"));
-                    v.setMarque(rs.getString("marque"));
-                    v.setModele(rs.getString("modele"));
-                    v.setStatut(rs.getString("statut"));
-                    v.setIdCategorie(rs.getInt("id_categorie"));
-                    return v;
+                    return mapVoiture(rs);
                 }
             }
         } catch (SQLException e) {
@@ -116,5 +116,23 @@ public class VoitureDaoImpl implements VoitureDao {
         } catch (SQLException e) {
             throw new RuntimeException("Error deleting voiture", e);
         }
+    }
+
+    @Override
+    public List<Voiture> findByIdCategorie(int idCategorie) {
+        String sql = "SELECT v.*, c.libelle, c.prix_base_jour, c.id_categorie FROM voiture v JOIN categorie c ON v.id_categorie = c.id_categorie WHERE v.id_categorie = ? ORDER BY CASE WHEN v.statut = 'DISPONIBLE' THEN 1 ELSE 2 END";
+        List<Voiture> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idCategorie);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapVoiture(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error finding voitures by category", e);
+        }
+        return list;
     }
 }

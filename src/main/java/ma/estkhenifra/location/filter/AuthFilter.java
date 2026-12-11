@@ -27,25 +27,37 @@ public class AuthFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
 
-        String path = req.getRequestURI();
+        String path = req.getRequestURI().substring(req.getContextPath().length());
         String contextPath = req.getContextPath();
+        String method = req.getMethod();
 
-        // Allow public paths
-        if (path.equals(contextPath + "/auth/login")
-                || path.equals(contextPath + "/auth/register")
-                || path.equals(contextPath + "/auth/logout")
-                || path.startsWith(contextPath + "/css/")
-                || path.startsWith(contextPath + "/js/")
-                || path.startsWith(contextPath + "/images/")
-                || path.endsWith(".css")
-                || path.endsWith(".js")
-                || path.endsWith(".jpg")
-                || path.endsWith(".png")
-                || path.endsWith(".ico")) {
+        // Allow public paths without session check (for GET requests to form)
+        boolean isPublicPath = path.equals("/")
+            || path.equals("/home")
+            || path.startsWith("/auth/")
+            || path.startsWith("/css/")
+            || path.endsWith(".css")
+            || path.endsWith(".js")
+            || path.endsWith(".png")
+            || path.endsWith(".jpg")
+            || path.endsWith(".jpeg")
+            || path.endsWith(".gif")
+            || path.endsWith(".ico")
+            || path.endsWith(".svg")
+            || path.endsWith(".woff")
+            || path.endsWith(".woff2")
+            || path.endsWith(".ttf")
+            || path.endsWith(".eot");
+
+        // Allow GET requests to the rental form (to show prices before login)
+        boolean isFormGet = "GET".equals(method) && (path.equals("/client/location") || path.startsWith("/client/location?action=form"));
+
+        if (isPublicPath || isFormGet) {
             chain.doFilter(request, response);
             return;
         }
 
+        // For all other paths, check session
         HttpSession session = req.getSession(false);
         Utilisateur user = (session != null) ? (Utilisateur) session.getAttribute("user") : null;
 
@@ -57,12 +69,12 @@ public class AuthFilter implements Filter {
         // Role-based access control
         String role = user.getRole();
 
-        if ("CLIENT".equals(role) && path.startsWith(contextPath + "/supervisor/")) {
+        if ("CLIENT".equals(role) && path.startsWith("/supervisor/")) {
             res.sendRedirect(contextPath + "/client/dashboard");
             return;
         }
 
-        if ("SUPERVISOR".equals(role) && path.startsWith(contextPath + "/client/")) {
+        if ("SUPERVISEUR".equals(role) && path.startsWith("/client/")) {
             res.sendRedirect(contextPath + "/supervisor/dashboard");
             return;
         }

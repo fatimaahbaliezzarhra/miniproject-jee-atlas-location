@@ -68,6 +68,14 @@ public class AuthServlet extends HttpServlet {
             session.setAttribute("user", utilisateur);
 
             String role = utilisateur.getRole();
+            if ("CLIENT".equals(role)) {
+                // Fetch client profile and store in session
+                Client client = clientDao.findByIdUtilisateur(utilisateur.getIdUtilisateur());
+                if (client != null) {
+                    session.setAttribute("client", client);
+                }
+            }
+
             if ("SUPERVISOR".equals(role)) {
                 response.sendRedirect(request.getContextPath() + "/supervisor/dashboard");
             } else {

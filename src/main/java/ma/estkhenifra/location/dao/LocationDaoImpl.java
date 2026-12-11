@@ -86,7 +86,7 @@ public class LocationDaoImpl implements LocationDao {
     @Override
     public double getTotalRevenue() {
         double total = 0;
-        String sql = "SELECT SUM(montant_total) FROM location WHERE statut != 'ANNULE'";
+        String sql = "SELECT COALESCE(SUM(montant_total), 0) FROM location WHERE statut IN ('RESERVE', 'EN_COURS', 'TERMINE')";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -102,7 +102,7 @@ public class LocationDaoImpl implements LocationDao {
     @Override
     public int getTotalRentals() {
         int total = 0;
-        String sql = "SELECT COUNT(*) FROM location";
+        String sql = "SELECT COUNT(*) FROM location WHERE statut IN ('RESERVE', 'EN_COURS', 'TERMINE')";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -118,8 +118,7 @@ public class LocationDaoImpl implements LocationDao {
     @Override
     public double getRevenueToday() {
         double total = 0;
-        // Simple query for rentals starting today
-        String sql = "SELECT SUM(montant_total) FROM location WHERE date_debut = CURDATE() AND statut != 'ANNULE'";
+        String sql = "SELECT COALESCE(SUM(montant_total), 0) FROM location WHERE DATE(date_debut) = CURDATE() AND statut IN ('RESERVE', 'EN_COURS', 'TERMINE')";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -130,5 +129,43 @@ public class LocationDaoImpl implements LocationDao {
             e.printStackTrace();
         }
         return total;
+    }
+    
+        @Override
+    public Location findById(int id) {
+        String sql = "SELECT * FROM location WHERE id_location = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    Location l = new Location();
+                    l.setIdLocation(rs.getInt("id_location"));
+                    l.setDateDebut(rs.getDate("date_debut"));
+                    l.setDateFin(rs.getDate("date_fin"));
+                    l.setMontantTotal(rs.getBigDecimal("montant_total"));
+                    l.setStatut(rs.getString("statut"));
+                    l.setIdClient(rs.getInt("id_client"));
+                    l.setIdVoiture(rs.getInt("id_voiture"));
+                    return l;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error finding location by id", e);
+        }
+        return null;
+    }
+
+    @Override
+    public void updateStatus(int id, String status) {
+        String sql = "UPDATE location SET statut = ? WHERE id_location = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, status);
+            stmt.setInt(2, id);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Error updating location status", e);
+        }
     }
 }
