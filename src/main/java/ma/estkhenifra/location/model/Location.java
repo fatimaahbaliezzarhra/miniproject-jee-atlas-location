@@ -1,5 +1,5 @@
 package ma.estkhenifra.location.model;
-
+//implemented by adam chahid
 import java.math.BigDecimal;
 import java.sql.Date;
 
