@@ -2,13 +2,6 @@
 CREATE DATABASE IF NOT EXISTS location_voitures CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE location_voitures;
 
-DROP TABLE IF EXISTS location;
-DROP TABLE IF EXISTS voiture;
-DROP TABLE IF EXISTS categorie;
-DROP TABLE IF EXISTS client;
-DROP TABLE IF EXISTS utilisateur;
-
-
 CREATE TABLE utilisateur (
     id_utilisateur INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(100) NOT NULL UNIQUE,
