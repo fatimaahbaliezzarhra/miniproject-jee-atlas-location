@@ -1,5 +1,5 @@
 package ma.estkhenifra.location.dao;
-
+//implemented by Adam Chahid
 import ma.estkhenifra.location.model.Categorie;
 import ma.estkhenifra.location.util.DBConnection;
 
