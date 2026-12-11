@@ -1,3 +1,4 @@
+<!-- Implemented by Adam Chahid -->
 <%@ page import="java.util.List" %>
 <%@ page import="ma.estkhenifra.location.model.Voiture" %>
 <%@ page import="ma.estkhenifra.location.model.Categorie" %>
